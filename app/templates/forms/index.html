@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Forms - Landing Page Generator{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2><i class="fas fa-wpforms"></i> My Forms</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('forms.create') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create New Form
+        </a>
+    </div>
+</div>
+
+{% if forms %}
+<div class="row">
+    {% for form in forms %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    {{ form.name }}
+                    {% if form.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </h5>
+                <p class="card-text text-muted">
+                    <small>
+                        <i class="fas fa-language"></i> {{ form.language.upper() }}
+                        <br>
+                        <i class="fas fa-list"></i> {{ form.fields.count() }} fields
+                        <br>
+                        {% if form.page %}
+                            <i class="fas fa-file"></i> {{ form.page.title }}
+                        {% else %}
+                            <i class="fas fa-file"></i> <em>Not assigned to a page</em>
+                        {% endif %}
+                    </small>
+                </p>
+                <p class="card-text">
+                    {% if form.description %}
+                        {{ form.description[:100] }}{% if form.description|length > 100 %}...{% endif %}
+                    {% else %}
+                        <em class="text-muted">No description</em>
+                    {% endif %}
+                </p>
+                <small class="text-muted">
+                    <i class="fas fa-clock"></i> Updated {{ form.updated_at.strftime('%Y-%m-%d') }}
+                </small>
+            </div>
+            <div class="card-footer bg-white">
+                <div class="btn-group w-100" role="group">
+                    <a href="{{ url_for('forms.view', form_id=form.id) }}" class="btn btn-sm btn-outline-primary" title="View">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="{{ url_for('forms.edit', form_id=form.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form method="POST" action="{{ url_for('forms.delete', form_id=form.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Are you sure?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-wpforms fa-4x text-muted mb-3"></i>
+        <h4>No Forms Yet</h4>
+        <p class="text-muted">Create your first form to start capturing leads</p>
+        <a href="{{ url_for('forms.create') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create Your First Form
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

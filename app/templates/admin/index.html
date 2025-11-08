@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Landing Page Generator{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-cog"></i> Admin Dashboard</h2>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h3>{{ total_pages }}</h3>
+                <p class="mb-0"><i class="fas fa-file"></i> Total Pages</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h3>{{ published_pages }}</h3>
+                <p class="mb-0"><i class="fas fa-check-circle"></i> Published</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h3>{{ total_leads }}</h3>
+                <p class="mb-0"><i class="fas fa-users"></i> Total Leads</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h3>{{ total_forms }}</h3>
+                <p class="mb-0"><i class="fas fa-wpforms"></i> Total Forms</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-link"></i> Quick Links</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('admin.templates') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-th-large"></i> Manage Templates
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-users"></i> View Users
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('admin.translations') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-language"></i> Translations
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('admin.images') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-images"></i> Images
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-file"></i> Recent Pages</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_pages %}
+                    <div class="list-group list-group-flush">
+                        {% for page in recent_pages %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ page.title }}</h6>
+                                    <small class="text-muted">
+                                        {{ page.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    </small>
+                                </div>
+                                {% if page.is_published %}
+                                    <span class="badge bg-success">Published</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Draft</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent pages</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Recent Leads</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_leads %}
+                    <div class="list-group list-group-flush">
+                        {% for lead in recent_leads %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">
+                                        {% if lead.page %}{{ lead.page.title }}{% else %}N/A{% endif %}
+                                    </h6>
+                                    <small class="text-muted">
+                                        {{ lead.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    </small>
+                                </div>
+                                <span class="status-badge status-{{ lead.status }}">{{ lead.status }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent leads</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Pages -->
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Top Performing Pages</h5>
+            </div>
+            <div class="card-body">
+                {% if top_pages %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Page</th>
+                                    <th>Views</th>
+                                    <th>Conversions</th>
+                                    <th>Conversion Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for page in top_pages %}
+                                <tr>
+                                    <td>{{ page.title }}</td>
+                                    <td>{{ page.view_count }}</td>
+                                    <td>{{ page.conversion_count }}</td>
+                                    <td>{{ "%.1f"|format(page.conversion_rate) }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No page data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

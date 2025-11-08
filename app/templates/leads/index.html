@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Leads - Landing Page Generator{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2><i class="fas fa-users"></i> Leads</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('leads.export') }}{% if request.args %}?{{ request.args|urlencode }}{% endif %}" class="btn btn-success">
+            <i class="fas fa-download"></i> Export CSV
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('leads.index') }}">
+            <div class="row">
+                <div class="col-md-3">
+                    <select name="page_id" class="form-select">
+                        <option value="">All Pages</option>
+                        {% for page in pages %}
+                            <option value="{{ page.id }}" {% if request.args.get('page_id')|int == page.id %}selected{% endif %}>
+                                {{ page.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="new" {% if request.args.get('status') == 'new' %}selected{% endif %}>New</option>
+                        <option value="contacted" {% if request.args.get('status') == 'contacted' %}selected{% endif %}>Contacted</option>
+                        <option value="qualified" {% if request.args.get('status') == 'qualified' %}selected{% endif %}>Qualified</option>
+                        <option value="converted" {% if request.args.get('status') == 'converted' %}selected{% endif %}>Converted</option>
+                        <option value="lost" {% if request.args.get('status') == 'lost' %}selected{% endif %}>Lost</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="Search leads..." value="{{ request.args.get('search', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Leads List -->
+{% if leads %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Page</th>
+                        <th>Data</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lead in leads %}
+                    <tr {% if not lead.is_read %}class="table-light fw-bold"{% endif %}>
+                        <td>
+                            #{{ lead.id }}
+                            {% if lead.is_starred %}
+                                <i class="fas fa-star text-warning"></i>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if lead.page %}
+                                {{ lead.page.title }}
+                            {% else %}
+                                <em class="text-muted">Deleted</em>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if lead.data %}
+                                {% for key, value in lead.data.items()[:2] %}
+                                    <small><strong>{{ key }}:</strong> {{ value }}</small><br>
+                                {% endfor %}
+                                {% if lead.data|length > 2 %}
+                                    <small class="text-muted">+{{ lead.data|length - 2 }} more</small>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ lead.status }}">{{ lead.status }}</span>
+                        </td>
+                        <td>
+                            <small>{{ lead.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </td>
+                        <td class="table-actions">
+                            <a href="{{ url_for('leads.view', lead_id=lead.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('leads.delete', lead_id=lead.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('leads.index', page=pagination.prev_num, **request.args) }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('leads.index', page=page_num, **request.args) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('leads.index', page=pagination.next_num, **request.args) }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+        <h4>No Leads Yet</h4>
+        <p class="text-muted">Start collecting leads by publishing your landing pages</p>
+        <a href="{{ url_for('pages.index') }}" class="btn btn-primary">
+            <i class="fas fa-file"></i> Go to Pages
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

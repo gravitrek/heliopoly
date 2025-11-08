@@ -1,0 +1,8 @@
+"""
+Leads Blueprint - Lead management
+"""
+from flask import Blueprint
+
+leads = Blueprint('leads', __name__)
+
+from . import routes
