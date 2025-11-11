@@ -1,97 +1,316 @@
 {% extends "base.html" %}
 
-{% block title %}Home - Landing Page Generator{% endblock %}
+{% block title %}moroccoworldcup.com - Your Complete Guide to FIFA World Cup 2030 in Morocco{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-lg-12 text-center mb-5">
-        <h1 class="display-4 mt-5">
-            <i class="fas fa-rocket text-primary"></i>
-            Welcome to Landing Page Generator
-        </h1>
-        <p class="lead text-muted">
-            Create stunning, high-converting landing pages in minutes
-        </p>
-        <a href="{{ url_for('pages.create') }}" class="btn btn-primary btn-lg mt-3">
-            <i class="fas fa-plus"></i> Create Your First Page
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container text-center">
+        <h1><i class="fas fa-trophy"></i> Welcome to Morocco World Cup 2030</h1>
+        <p class="lead">Your Complete Guide to Football in Morocco | FIFA World Cup 2030 | Tournaments | News | Travel</p>
+        <div class="mt-4">
+            <a href="{{ url_for('main.worldcup_2030') }}" class="btn btn-warning btn-lg me-2">
+                <i class="fas fa-star"></i> Explore World Cup 2030
+            </a>
+            <a href="{{ url_for('main.news') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-newspaper"></i> Latest News
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Breaking News -->
+{% if breaking_news %}
+<section class="mb-5">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="mb-0"><i class="fas fa-bolt"></i> Breaking News</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for article in breaking_news %}
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        {% if article.featured_image %}
+                        <img src="{{ article.featured_image }}" class="card-img-top" alt="{{ article.title }}">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-newspaper fa-3x text-white"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <span class="badge badge-breaking mb-2">
+                                <i class="fas fa-fire"></i> BREAKING
+                            </span>
+                            <h5 class="card-title">{{ article.title }}</h5>
+                            <p class="card-text text-muted small">
+                                <i class="far fa-clock"></i> {{ article.published_at.strftime('%B %d, %Y') }}
+                            </p>
+                            <a href="{{ url_for('main.news_detail', slug=article.slug) }}" class="btn btn-primary btn-sm">
+                                Read More <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured News -->
+<section class="mb-5">
+    <h2 class="mb-4"><i class="fas fa-star"></i> Featured News</h2>
+    <div class="row">
+        {% for article in featured_news %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if article.featured_image %}
+                <img src="{{ article.featured_image }}" class="card-img-top" alt="{{ article.title }}">
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-newspaper fa-3x text-white"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    {% if article.category %}
+                    <span class="badge bg-primary mb-2">{{ article.category.name }}</span>
+                    {% endif %}
+                    <h5 class="card-title">{{ article.title }}</h5>
+                    {% if article.summary %}
+                    <p class="card-text">{{ article.summary[:120] }}...</p>
+                    {% endif %}
+                    <p class="card-text text-muted small">
+                        <i class="far fa-clock"></i> {{ article.published_at.strftime('%B %d, %Y') if article.published_at else 'Recently' }}
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('main.news_detail', slug=article.slug) }}" class="btn btn-outline-primary btn-sm">
+                        Read More <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('main.news') }}" class="btn btn-primary">
+            View All News <i class="fas fa-arrow-right"></i>
         </a>
     </div>
-</div>
+</section>
 
-<div class="row mt-5">
-    <div class="col-md-4 mb-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <i class="fas fa-palette fa-3x text-primary mb-3"></i>
-                <h4>Beautiful Templates</h4>
-                <p class="text-muted">
-                    Choose from professionally designed templates for any purpose
-                </p>
-                <a href="{{ url_for('main.templates') }}" class="btn btn-outline-primary">
-                    Browse Templates
-                </a>
+<!-- Featured Tournaments -->
+{% if featured_tournaments %}
+<section class="mb-5">
+    <h2 class="mb-4"><i class="fas fa-trophy"></i> Featured Tournaments</h2>
+    <div class="row">
+        {% for tournament in featured_tournaments %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if tournament.banner %}
+                <img src="{{ tournament.banner }}" class="card-img-top" alt="{{ tournament.name }}">
+                {% else %}
+                <div class="card-img-top bg-success d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-trophy fa-3x text-white"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ tournament.name }}</h5>
+                    <p class="card-text">
+                        <i class="fas fa-calendar"></i> {{ tournament.start_date.strftime('%B %d, %Y') if tournament.start_date else 'TBD' }}
+                    </p>
+                    {% if tournament.description %}
+                    <p class="card-text">{{ tournament.description[:100] }}...</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('main.tournament_detail', slug=tournament.slug) }}" class="btn btn-outline-success btn-sm">
+                        View Details <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
+        {% endfor %}
     </div>
+</section>
+{% endif %}
 
-    <div class="col-md-4 mb-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <i class="fas fa-wpforms fa-3x text-success mb-3"></i>
-                <h4>Custom Forms</h4>
-                <p class="text-muted">
-                    Build custom forms with any fields you need to capture leads
-                </p>
-                <a href="{{ url_for('forms.create') }}" class="btn btn-outline-success">
-                    Create Form
-                </a>
+<!-- Host Cities -->
+{% if host_cities %}
+<section class="mb-5">
+    <h2 class="mb-4"><i class="fas fa-map-marker-alt"></i> Host Cities for World Cup 2030</h2>
+    <div class="row">
+        {% for city in host_cities %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if city.image %}
+                <img src="{{ city.image }}" class="card-img-top" alt="{{ city.name }}">
+                {% else %}
+                <div class="card-img-top bg-danger d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="fas fa-city fa-3x text-white"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ city.name }}</h5>
+                    <p class="card-text">
+                        <i class="fas fa-users"></i> Population: {{ '{:,}'.format(city.population) if city.population else 'N/A' }}
+                    </p>
+                    {% if city.description %}
+                    <p class="card-text">{{ city.description[:100] }}...</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('main.city_detail', slug=city.slug) }}" class="btn btn-outline-danger btn-sm">
+                        Explore City <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
+        {% endfor %}
     </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('main.cities') }}" class="btn btn-danger">
+            View All Cities <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+{% endif %}
 
-    <div class="col-md-4 mb-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <i class="fas fa-globe fa-3x text-info mb-3"></i>
-                <h4>Multi-Language</h4>
-                <p class="text-muted">
-                    Automatic translation to English, French, Spanish, and Arabic
-                </p>
-                <a href="{{ url_for('pages.create') }}" class="btn btn-outline-info">
-                    Get Started
-                </a>
+<!-- Directories & Services -->
+<section class="mb-5">
+    <h2 class="mb-4"><i class="fas fa-compass"></i> Plan Your Visit</h2>
+    <div class="row">
+        <!-- Lodging -->
+        <div class="col-md-3 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-hotel fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Accommodation</h5>
+                    <p class="card-text">Find hotels, riads, and guest houses</p>
+                    {% if featured_lodging %}
+                    <p class="text-muted small">{{ featured_lodging|length }} Featured</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('main.lodging') }}" class="btn btn-primary btn-sm">
+                        Browse <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
-</div>
 
-<div class="row mt-5">
-    <div class="col-lg-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-star"></i> Features</h5>
+        <!-- Restaurants -->
+        <div class="col-md-3 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-utensils fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Restaurants</h5>
+                    <p class="card-text">Discover local and international cuisine</p>
+                    {% if featured_restaurants %}
+                    <p class="text-muted small">{{ featured_restaurants|length }} Featured</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('main.restaurants') }}" class="btn btn-success btn-sm">
+                        Browse <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <h6><i class="fas fa-check-circle text-success"></i> Drag & Drop Builder</h6>
-                        <p class="text-muted">Easy-to-use visual editor</p>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <h6><i class="fas fa-check-circle text-success"></i> Lead Management</h6>
-                        <p class="text-muted">Track and manage all your leads</p>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <h6><i class="fas fa-check-circle text-success"></i> Analytics</h6>
-                        <p class="text-muted">View conversion rates and statistics</p>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <h6><i class="fas fa-check-circle text-success"></i> Custom Domains</h6>
-                        <p class="text-muted">Use your own domain name</p>
-                    </div>
+        </div>
+
+        <!-- Medical -->
+        <div class="col-md-3 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-hospital fa-3x text-danger mb-3"></i>
+                    <h5 class="card-title">Medical Services</h5>
+                    <p class="card-text">Hospitals and emergency services</p>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('main.hospitals') }}" class="btn btn-danger btn-sm">
+                        Browse <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legal -->
+        <div class="col-md-3 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-gavel fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Legal Services</h5>
+                    <p class="card-text">Attorneys and legal assistance</p>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('main.attorneys') }}" class="btn btn-warning btn-sm">
+                        Browse <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
+
+<!-- Classified Ads -->
+{% if recent_ads %}
+<section class="mb-5">
+    <h2 class="mb-4"><i class="fas fa-th-list"></i> Recent Classified Ads</h2>
+    <div class="row">
+        {% for ad in recent_ads %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    {% if ad.is_featured %}
+                    <span class="badge bg-warning text-dark mb-2">
+                        <i class="fas fa-star"></i> Featured
+                    </span>
+                    {% endif %}
+                    <h5 class="card-title">{{ ad.title }}</h5>
+                    <p class="card-text">{{ ad.description[:100] }}...</p>
+                    {% if ad.price %}
+                    <p class="text-primary fw-bold">
+                        {{ '{:,.2f}'.format(ad.price) }} {{ ad.currency }}
+                    </p>
+                    {% endif %}
+                    {% if ad.location %}
+                    <p class="text-muted small">
+                        <i class="fas fa-map-marker-alt"></i> {{ ad.location }}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('main.classified_detail', id=ad.id) }}" class="btn btn-outline-primary btn-sm">
+                        View Details <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('main.classifieds') }}" class="btn btn-primary">
+            View All Classifieds <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<!-- Call to Action -->
+<section class="mb-5">
+    <div class="card bg-primary text-white">
+        <div class="card-body text-center py-5">
+            <h2 class="mb-3"><i class="fas fa-star"></i> FIFA World Cup 2030 in Morocco</h2>
+            <p class="lead mb-4">
+                Discover everything you need to know about the historic 2030 FIFA World Cup co-hosted by Morocco, Spain, and Portugal.
+            </p>
+            <a href="{{ url_for('main.worldcup_2030') }}" class="btn btn-warning btn-lg">
+                <i class="fas fa-trophy"></i> Explore World Cup 2030
+            </a>
+        </div>
+    </div>
+</section>
+
 {% endblock %}
